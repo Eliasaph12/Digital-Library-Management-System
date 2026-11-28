@@ -1,0 +1,7 @@
+**
+!*-service/
+!api-gateway/
+!eureka-server/
+!*/pom.xml
+!*/src/
+!*/src/**

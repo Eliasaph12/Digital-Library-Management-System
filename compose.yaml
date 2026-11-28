@@ -1,0 +1,64 @@
+services:
+  eureka-server:
+    build:
+      context: .
+      args:
+        SERVICE: eureka-server
+    ports:
+    - 127.0.0.1:8761:8761
+  api-gateway:
+    build:
+      context: .
+      args:
+        SERVICE: api-gateway
+    ports:
+    - 127.0.0.1:8080:8080
+    depends_on:
+    - eureka-server
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka/
+  book-service:
+    build:
+      context: .
+      args:
+        SERVICE: book-service
+    ports:
+    - 127.0.0.1:8081:8081
+    volumes:
+    - book-service-data:/data
+    depends_on:
+    - eureka-server
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      BOOK_DB_URL: jdbc:h2:file:/data/bookdb;AUTO_SERVER=TRUE
+  borrow-service:
+    build:
+      context: .
+      args:
+        SERVICE: borrow-service
+    ports:
+    - 127.0.0.1:8082:8082
+    depends_on:
+    - eureka-server
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka/
+  fine-service:
+    build:
+      context: .
+      args:
+        SERVICE: fine-service
+    ports:
+    - 127.0.0.1:8083:8083
+    depends_on:
+    - eureka-server
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka/
+  frontend:
+    image: nginx:stable-alpine
+    ports:
+    - 127.0.0.1:5500:80
+    volumes:
+    - ./frontend:/usr/share/nginx/html:ro
+
+volumes:
+  book-service-data:
